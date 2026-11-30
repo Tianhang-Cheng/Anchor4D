@@ -43,7 +43,9 @@ class Codec:
         ck = torch.load(checkpoint, map_location='cpu', weights_only=False)
         self.config = dict(DEFAULT_CONFIG, **ck.get('config', {}))
         self.model = AnchorVAE(**self.config).to(device).eval().requires_grad_(False)
-        self.model.load_state_dict(ck['model'], strict=True)
+        own = self.model.state_dict()
+        # weight files downloaded before 2026-12 carry extra entries the model does not use
+        self.model.load_state_dict({k: v for k, v in ck['model'].items() if k in own}, strict=True)
         self.device, self.half_extent, self.initial_extent = device, half_extent, None
         self._memo = {}
 

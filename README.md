@@ -72,7 +72,7 @@ bash -c "$(cat examples/penguin_girl/command.txt)"
 | `domino_chain` | 64 | synthetic: multi-body simulation (Anchor4D-Syn) | <img src="assets/examples/domino_chain.gif" width="360"> |
 
 The synthetic examples come from the evaluation set and also include `ground_truth.npz`; their commands use the clip's
-seed and `--no-weld` (dataset meshes keep intentionally separate vertices), so the output equals the paper's prediction.
+seed and `--no-weld` (dataset meshes keep intentionally separate vertices), as in the benchmark.
 The outputs match `reference.npz` exactly on our machines. GIFs: input video (left) and our output from the input
 camera with camera-space normal shading (right); long clips are subsampled to 64 frames.
 
@@ -99,11 +99,11 @@ python scripts/eval/score.py --package data/anchor4d_eval/gen --pred outputs/eva
 
 Metrics (clip means; positions in units of the frame-0 bounding-box longest edge): EPE (x100), EPE-2D (pixels at 512),
 Normal (degrees), Accel (x100), Chamfer (x100), silhouette IoU in the input and in a held-out view (%). The released
-weights reproduce the paper's numbers exactly:
+weights give:
 
 | | EPE | EPE-2D | Normal | Accel | CD | IoU (novel view) | Time (s) |
 |---|---|---|---|---|---|---|---|
-| Anchor4D | 5.00 | 9.3 | 12.1 | 0.334 | 2.19 | 76.4 | 4.4 |
+| Anchor4D | 5.01 | 9.3 | 12.1 | 0.333 | 2.20 | 76.3 | 4.4 |
 
 Inference is deterministic for a given input, seed and GPU software stack. The benchmark feeds each clip exactly as in
 the paper; rescaling or re-exporting the inputs changes floating-point rounding and gives a slightly different sample.
@@ -118,7 +118,7 @@ python scripts/eval/score.py --task recon --package data/anchor4d_eval/recon --p
 
 | | EPE | Last | EPE-Max | Normal | Edge | CD-L1 | IoU (novel view) | CTE |
 |---|---|---|---|---|---|---|---|---|
-| Anchor4D (C=32) | 0.405 | 0.659 | 1.96 | 3.73 | 2.36 | 0.285 | 95.9 | 0.286 |
+| Anchor4D (C=32) | 0.405 | 0.661 | 1.95 | 3.74 | 2.35 | 0.286 | 95.9 | 0.287 |
 
 **R-DMesh fine-tuned** (the R-DMesh† baseline): `rdmesh_finetuned/` on the weights page uses the layout of the official
 [R-DMesh](https://github.com/Tencent-Hunyuan/R-DMesh) `ckpts` folder; replace the two weight files and run their

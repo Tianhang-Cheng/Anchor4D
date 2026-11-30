@@ -3,8 +3,8 @@
 Static stream: per-vertex features of the reference mesh (point embedding + one 1-ring attention layer),
 read at the anchors. Motion stream: per-anchor latents (K x C). Both are mixed by geodesic-biased
 cross-attention (encoder) and by an anchor transformer whose last layers carry a geodesic bias (decoder).
-Each decoded anchor emits a per-frame translation and a per-frame linear part (polar-projected rotation
-times a symmetric stretch); every vertex blends the anchors with geodesic-biased attention weights.
+Each decoded anchor emits a per-frame translation and a per-frame rotation (the nearest rotation of a predicted
+linear part); every vertex blends the anchors with geodesic-biased attention weights.
 """
 import math
 
@@ -86,10 +86,8 @@ class AnchorVAE(nn.Module):
         self.anchors, self.latent_dim, self.landmarks = anchors, latent_dim, landmarks
         self.base = Backbone(enc_depth=depth, dec_depth=depth, dim=width, output_dim=3 * T, latent_dim=latent_dim,
                              heads=heads, dim_head=dim_head, T=T)
-        # per-anchor linear part B (3x3 per frame) and symmetric log-stretch S
+        # per-anchor linear part B (3x3 per frame), projected to a rotation
         self.affine_head = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 256), nn.GELU(), nn.Linear(256, T * 9))
-        self.stretch_head = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 256), nn.GELU(), nn.Linear(256, T * 6))
-        self.register_buffer('polar_alpha', torch.ones(()))
         # per-anchor gate on frame increments, and per-anchor per-step strength of the temporal TV prox
         self.time_gate = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 1))
         self.tv_gate = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, T - 1))
@@ -189,19 +187,12 @@ class AnchorVAE(nn.Module):
         D[..., -1] = d
         return (U * D[..., None, :]) @ Vh
 
-    def polar_mix(self, y, B):
-        """B [n, K, T, 3, 3] -> (1 - a) B + a (rot(I + B) exp(S) - I), fp32."""
-        n, K = y.shape[:2]
-        s = self.stretch_head(y).float().reshape(n, K, self.T, 6)
+    def rotation_part(self, B):
+        """B [n, K, T, 3, 3] -> rot(I + B) - I, the nearest rotation of I + B (fp32)."""
         with torch.autocast('cuda', enabled=False):
-            s = torch.cat([torch.zeros_like(s[:, :, :1]), s[:, :, 1:]], 2)
-            S = torch.stack([s[..., 0], s[..., 3], s[..., 4], s[..., 3], s[..., 1], s[..., 5], s[..., 4], s[..., 5],
-                             s[..., 2]], -1).reshape(n, K, self.T, 3, 3)
             I3 = torch.eye(3, device=B.device)
-            target = self.svd_polar_rotation(I3 + B.float()) @ torch.linalg.matrix_exp(S) - I3
-            target = torch.where(torch.isfinite(target), target, B)
-            a = self.polar_alpha.float()
-            return B if float(a) == 0. else (1. - a) * B + a * target
+            R = self.svd_polar_rotation(I3 + B.float()) - I3
+            return torch.where(torch.isfinite(R), R, B)
 
     def tv_prox(self, P, lam):
         """Group fused-lasso prox over time (FISTA on the dual), P [n, K, T, 12] fp32, frame 0 pinned."""
@@ -240,7 +231,7 @@ class AnchorVAE(nn.Module):
         lam = lam.expand(n, K, self.T - 1)[..., None]
         with torch.autocast('cuda', enabled=False):
             P = self.tv_prox(P.float(), lam.float())
-        return P[..., :3].contiguous(), self.polar_mix(y, P[..., 3:].reshape(n, K, self.T, 3, 3))
+        return P[..., :3].contiguous(), self.rotation_part(P[..., 3:].reshape(n, K, self.T, 3, 3))
 
     def final_chunk(self, hq, x, y, d, same, pq, B, BP, Tm, mask):
         """Vertex queries hq -> displacement [1, N, T*3] = sum_a w_a (t_a + B_a (p - p_a))."""
