@@ -74,7 +74,8 @@ bash -c "$(cat examples/penguin_girl/command.txt)"
 The synthetic examples come from the evaluation set and also include `ground_truth.npz`; their commands use the clip's
 seed and `--no-weld` (dataset meshes keep intentionally separate vertices), as in the benchmark.
 The outputs match `reference.npz` exactly on our machines. GIFs: input video (left) and our output from the input
-camera with camera-space normal shading (right); long clips are subsampled to 64 frames.
+camera with camera-space normal shading (right); long clips are subsampled to 64 frames (`mannequin_dancer`: its first
+256 frames).
 
 ## Real videos
 
