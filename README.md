@@ -146,3 +146,6 @@ weights, which initialize our generator) belongs to the R-DMesh authors.
 
 We build on [R-DMesh](https://github.com/Tencent-Hunyuan/R-DMesh), [AnimateAnyMesh](https://github.com/JarrentWu1031/AnimateAnyMesh),
 [Wan2.2](https://github.com/Wan-Video/Wan2.2) and [AllTracker](https://github.com/aharley/alltracker).
+
+This project is supported by NSF Awards #2331878, #2340254, #2312102, #2414227, and #2404385. We greatly appreciate
+the NCSA for providing computing resources.
