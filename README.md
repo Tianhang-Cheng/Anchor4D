@@ -1,6 +1,6 @@
 # Anchor4D: Geodesic-Aware Attention for Video-Driven Mesh Animation
 
-[Project page](https://tianhang-cheng.github.io/Anchor4D/) · [Weights](https://huggingface.co/TianhangCheng7/Anchor4D) · [Evaluation data](https://huggingface.co/datasets/TianhangCheng7/Anchor4D-Eval)
+[Paper (arXiv)](https://arxiv.org/abs/2612.01125) · [Project page](https://tianhang-cheng.github.io/Anchor4D/) · [Weights](https://huggingface.co/TianhangCheng7/Anchor4D) · [Evaluation data](https://huggingface.co/datasets/TianhangCheng7/Anchor4D-Eval)
 
 ![Anchor4D](assets/teaser.jpg)
 
