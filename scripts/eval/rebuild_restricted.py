@@ -8,12 +8,16 @@ the gen/ and once for the recon/ folder.
 
   python scripts/eval/rebuild_restricted.py --package data/anchor4d_eval/gen \
       --dt4d <DeformingThings4D root (contains animals/ and humanoids/)> \
-      --arctic <ARCTIC data root (contains meta/ and raw_seqs/)>
+      --arctic <ARCTIC data root (contains meta/, raw_seqs/ and, for the input videos, images/)>
 
-Input frames: the DT4D videos (our renders of the meshes) are included in the package. The ARCTIC videos (ARCTIC
-camera images with the hand-occluded object parts completed by a video model) are not included; without frames the
-ARCTIC clips can still be used for reconstruction (VAE) scoring.
+Input frames: the DT4D videos (our renders of the meshes) are included in the package. The ARCTIC videos are ARCTIC
+camera images in which a video model completed the object parts hidden by the hands. The package ships only the
+pixels that do not come from ARCTIC (the completion, the white background and the blended outline) and the alpha, in
+arctic_patch/<id>/; this script fills in the rest from your ARCTIC images (`images/` of the ARCTIC download, subjects
+s01 and s02) and writes frames/<id>/NNNN.png. Every frame is checked against the sha256 of our frame; the blur and
+warp were made with OpenCV 4.x (OpenCV 5 rounds a few pixels differently).
 """
+import hashlib
 import argparse
 import json
 from pathlib import Path
@@ -107,6 +111,27 @@ def arctic_clip(root, r):
     return vertices0, faces, g.astype(np.float32)
 
 
+def arctic_frames(root, r, patch_dir, out_dir):
+    """Input video of an ARCTIC clip: ARCTIC image -> (Gaussian blur) -> homography to 512 x 512, then our patch pixels
+    and alpha on top. Returns the number of frames whose RGBA differs from ours."""
+    import cv2
+    from PIL import Image
+    v = r['video']; H = np.asarray(v['homography'], np.float64); size = int(v['size'])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    bad = 0
+    for t, rel in enumerate(v['images']):
+        im = np.asarray(Image.open(Path(root) / rel).convert('RGB'))
+        if v['blur_sigma']:
+            im = cv2.GaussianBlur(im, (0, 0), v['blur_sigma'])
+        rgb = cv2.warpPerspective(im, H, (size, size), flags=cv2.INTER_LINEAR)
+        patch = np.asarray(Image.open(patch_dir / f'{t:04d}.png').convert('RGBA'))
+        m = np.asarray(Image.open(patch_dir / f'{t:04d}.mask.png').convert('L')) > 0
+        rgba = np.dstack([np.where(m[..., None], patch[..., :3], rgb), patch[..., 3]])
+        bad += hashlib.sha256(np.ascontiguousarray(rgba).tobytes()).hexdigest() != v['rgba_sha256'][t]
+        Image.fromarray(rgba, 'RGBA').save(out_dir / f'{t:04d}.png')
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--package', required=True)
@@ -118,7 +143,7 @@ def main():
     out = Path(a.out) if a.out else pkg / 'clips'
     out.mkdir(parents=True, exist_ok=True)
     clips = [c for c in json.loads((pkg / 'index.json').read_text())['clips'] if c.get('restricted')]
-    done = 0
+    done, frames, bad = 0, 0, 0
     for c in clips:
         r = json.loads((pkg / 'recipes' / f'{c["id"]}.json').read_text())
         with np.load(pkg / 'recipes' / f'{c["id"]}.npz') as z:
@@ -127,6 +152,9 @@ def main():
             vertices0, faces, gt = dt4d_clip(a.dt4d, r, extra)
         elif r['kind'] == 'arctic' and a.arctic:
             vertices0, faces, gt = arctic_clip(a.arctic, r)
+            if 'video' in r and (pkg / 'arctic_patch' / c['id']).exists():
+                bad += arctic_frames(a.arctic, r, pkg / 'arctic_patch' / c['id'], pkg / 'frames' / c['id'])
+                frames += len(r['video']['images'])
         else:
             continue
         clip = {k: v for k, v in extra.items() if k not in ('representative_raw_vertex', 'raw_to_clean')}
@@ -134,6 +162,9 @@ def main():
         np.savez_compressed(out / f'{c["id"]}.npz', **geometry, **clip)
         done += 1
     print(f'rebuilt {done} of {len(clips)} restricted clips into {out}')
+    if frames:
+        print(f'ARCTIC input frames: {frames - bad} of {frames} identical to ours'
+              + ('' if not bad else ' (the others differ by a few levels, e.g. with OpenCV 5; scores change slightly)'))
 
 
 if __name__ == '__main__':

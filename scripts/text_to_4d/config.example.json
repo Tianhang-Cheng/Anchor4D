@@ -1,0 +1,17 @@
+{
+  "python": {
+    "anchor4d": "<anchor4d env>/bin/python",
+    "blender": "<env with bpy, e.g. the anchor4d env>/bin/python",
+    "matting": "<birefnet env>/bin/python  (image / text routes)",
+    "sam3d": "<sam-3d-objects env>/bin/python  (only with --mesh sam3d)",
+    "hunyuan3d2": "<hunyuan3d-2 env>/bin/python",
+    "hi3d": "<hi3d env>/bin/python",
+    "hunyuan3d21": "<hunyuan3d-2.1 env>/bin/python"
+  },
+  "comfyui_url": "http://127.0.0.1:8188",
+  "sam3d_repo": "third_party/sam-3d-objects",
+  "hi3d_checkpoint": "checkpoints/Hi3Dv1.0",
+  "hy3dpaint": "third_party/Hunyuan3D-2.1/hy3dpaint",
+  "anchor4d_weights": "checkpoints/anchor4d",
+  "wan": "checkpoints/Wan2.2-TI2V-5B"
+}

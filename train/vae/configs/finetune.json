@@ -1,0 +1,9 @@
+{
+  "_comment": "Final training stage of the released VAE (31k steps on one GPU, from the previous stage's EMA weights). Use with --init.",
+  "steps": 31000, "lr": 2e-5, "bias_lr": 1e-3, "weight_decay": 0.01, "warmup_steps": 100, "decay_frac": 0.0,
+  "ema_decay": 0.99, "grad_accum": 12, "batch_budget": 128000, "seed": 0,
+  "strides": [1, 2, 3, 4], "clip_lengths": [16, 32, 48, 64], "frame0_edge": 1.0,
+  "kl_weight": 5e-5, "edge_log_weight": 0.2, "edge_log_edges": 4096, "edge_log_eps": 0.1, "edge_log_min": 0.01,
+  "param_t_weight": 0.5, "param_b_weight": 0.04, "mcr_weight": 0.15, "mcr_alpha": [0.1, 0.3],
+  "eval_every": 500, "keep_every": 2500
+}

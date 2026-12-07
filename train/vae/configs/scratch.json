@@ -1,0 +1,9 @@
+{
+  "_comment": "From-scratch schedule: the final architecture and losses, 150k steps at lr 5e-5 then a linear decay to 0 over the last 50k. Validated on the 464-clip reconstruction set (see README).",
+  "steps": 200000, "lr": 5e-5, "bias_lr": 1e-3, "weight_decay": 0.01, "warmup_steps": 1000, "decay_frac": 0.25,
+  "ema_decay": 0.99, "grad_accum": 12, "batch_budget": 128000, "seed": 0,
+  "strides": [1, 2, 3, 4], "clip_lengths": [16, 32, 48, 64], "frame0_edge": 1.0,
+  "kl_weight": 5e-5, "edge_log_weight": 0.2, "edge_log_edges": 4096, "edge_log_eps": 0.1, "edge_log_min": 0.01,
+  "param_t_weight": 0.5, "param_b_weight": 0.04, "mcr_weight": 0.15, "mcr_alpha": [0.1, 0.3],
+  "eval_every": 1000, "keep_every": 5000
+}
