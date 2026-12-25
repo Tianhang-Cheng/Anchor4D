@@ -6,6 +6,7 @@
   <a href="https://huggingface.co/TianhangCheng7/Anchor4D"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Weights-Anchor4D-ffc107" alt="Weights"></a>
   <a href="https://huggingface.co/datasets/TianhangCheng7/Anchor4D-Eval"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Data-Eval-ff9800" alt="Evaluation data"></a>
   <a href="https://huggingface.co/datasets/TianhangCheng7/Anchor4D-Train"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Data-Train-ff9800" alt="Training data"></a>
+  <a href="https://tianhang-cheng.github.io/Anchor4D/data/"><img src="https://img.shields.io/badge/Anchor4D--Syn-Data%20Preview-c0532b" alt="Anchor4D-Syn data preview"></a>
 </p>
 
 ![Anchor4D](assets/teaser.jpg)
