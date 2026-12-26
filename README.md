@@ -163,6 +163,7 @@ decoded from the previous decoded frame, as in the [VAE reconstruction](#vae-rec
 ## Evaluation
 
 The evaluation data is on [TianhangCheng7/Anchor4D-Eval](https://huggingface.co/datasets/TianhangCheng7/Anchor4D-Eval).
+Log in to Hugging Face and accept the agreement on the dataset page once, then run `hf auth login` before downloading.
 Each clip holds the frame-0 mesh, the RGBA video, the camera, the per-clip seed, the ground-truth vertices, surface
 samples and the two scoring cameras. DeformingThings4D and ARCTIC may not be redistributed: for their clips the
 dataset has a recipe, and `scripts/eval/rebuild_restricted.py` rebuilds the identical clips from your own official
@@ -267,8 +268,20 @@ VAE latents) is on [TianhangCheng7/Anchor4D-Train](https://huggingface.co/datase
 The preprocessing code that built it from animated 3D assets (take extraction, windowing, welding, filtering, black
 lists, deduplication and Blender rendering) is in [`train/preprocess/`](train/preprocess/README.md).
 
+### Anchor4D-Syn
+
+Our simulated scenes, with 128-frame RGBA videos, cameras, meshes, captions and object ids, are in `anchor4d_syn/` of
+[Anchor4D-Train](https://huggingface.co/datasets/TianhangCheng7/Anchor4D-Train) (730 training scenes and 411 extra scenes that the paper
+does not use) and [Anchor4D-Eval](https://huggingface.co/datasets/TianhangCheng7/Anchor4D-Eval) (203 evaluation scenes).
+[Preview all scenes](https://tianhang-cheng.github.io/Anchor4D/data/). To get only this part of the training data:
+
+```bash
+hf download TianhangCheng7/Anchor4D-Train --repo-type dataset --include "anchor4d_syn/*" --local-dir data/anchor4d_train
+```
+
 ## Release history
 
+- 2026-12-25: Anchor4D-Syn videos, cameras, captions, object ids and 411 extra scenes; data preview page
 - 2026-12-07: full training dataset; text / image / 3D asset + text → 4D (`scripts/text_to_4d`) with the 29
   project-page applications as examples; `scripts/compress.py`; `scripts/fit_camera.py`; real-video
   evaluation (DAVIS, DyCheck, PhysTwin); data preprocessing code (`train/preprocess/`: animated assets → clips,

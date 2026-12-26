@@ -22,6 +22,8 @@ filters, black lists, deduplication, Blender rendering).
 
 ## Using the processed training data
 
+Accept the agreement on the dataset page once and run `hf auth login` first.
+
 ```bash
 hf download TianhangCheng7/Anchor4D-Train --repo-type dataset --local-dir data/anchor4d_train
 python train/unpack.py data/anchor4d_train
